@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BusGo Pariwisata — Sewa Bus Pariwisata Nyaman & Terpercaya</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <a href="/index.html" class="flex items-center gap-2 font-extrabold text-xl text-indigo-700">
+        <span class="inline-flex w-9 h-9 items-center justify-center rounded-xl bg-indigo-600 text-white text-sm">BG</span>
+        BusGo <span class="font-medium text-slate-500 text-sm hidden sm:inline">Pariwisata</span>
+      </a>
+      <nav class="flex items-center gap-4 text-sm font-medium">
+        <a href="#armada" class="text-slate-600 hover:text-indigo-600">Armada</a>
+        <a href="#booking" class="text-slate-600 hover:text-indigo-600">Pesan Bus</a>
+        <a href="/riwayat.html" class="text-slate-600 hover:text-indigo-600">Riwayat & Sampah</a>
+        <span id="navAuth"></span>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="relative bg-gradient-to-br from-indigo-900 via-indigo-800 to-blue-700 text-white overflow-hidden">
+    <div class="max-w-6xl mx-auto px-4 py-16 sm:py-20 grid md:grid-cols-2 gap-10 items-center">
+      <div class="space-y-5">
+        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide uppercase">
+          Melayani Jawa, Bali & Lombok
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight">
+          Perjalanan Rombongan Lebih Nyaman & Berkesan
+        </h1>
+        <p class="text-indigo-100 text-sm sm:text-base max-w-lg">
+          Sewa Big Bus SHD, Medium Bus Executive, hingga Hiace Premio VIP dengan sopir berpengalaman, armada terawat, dan harga transparan.
+        </p>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a href="#armada" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm transition">
+            Lihat Armada
+          </a>
+          <a href="#booking" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm transition">
+            Hitung Estimasi & Pesan
+          </a>
+        </div>
+        <div class="pt-4 border-t border-white/15 text-xs text-indigo-100">
+          <span class="font-semibold text-amber-300">Inspirasi Perjalanan (API Publik):</span>
+          <span id="quoteText">Memuat kutipan...</span>
+        </div>
+      </div>
+      <div class="hidden md:block">
+        <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1000&q=80"
+             alt="Bus Pariwisata Modern"
+             class="rounded-3xl shadow-2xl border-4 border-white/20 object-cover h-80 w-full" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Keunggulan -->
+  <section class="max-w-6xl mx-auto px-4 -mt-8 relative z-10">
+    <div class="grid sm:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-100">
+        <p class="font-bold text-slate-800">Armada Terawat</p>
+        <p class="text-xs text-slate-500 mt-1">Inspeksi rutin mesin, rem, AC, dan kebersihan kabin sebelum berangkat.</p>
+      </div>
+      <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-100">
+        <p class="font-bold text-slate-800">Harga Transparan</p>
+        <p class="text-xs text-slate-500 mt-1">Estimasi biaya otomatis langsung dihitung sesuai jenis bus dan durasi sewa.</p>
+      </div>
+      <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-100">
+        <p class="font-bold text-slate-800">Kru Profesional</p>
+        <p class="text-xs text-slate-500 mt-1">Pengemudi berpengalaman rute wisata lintas kota dengan layanan ramah.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Katalog Armada -->
+  <section id="armada" class="max-w-6xl mx-auto px-4 py-14 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Pilihan Armada Kami</h2>
+        <p class="text-sm text-slate-500">Pilih bus terbaik sesuai kapasitas rombongan Anda.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <select id="filterCategory" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+          <option value="all">Semua Kategori</option>
+          <option value="Big Bus">Big Bus</option>
+          <option value="Medium Bus">Medium Bus</option>
+          <option value="Minibus">Minibus</option>
+        </select>
+        <input id="searchBus" type="text" placeholder="Cari armada..."
+               class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm w-44" />
+      </div>
+    </div>
+
+    <div id="busLoading" class="text-center py-10 text-sm text-slate-500">Memuat daftar armada...</div>
+    <div id="busGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 hidden"></div>
+  </section>
+
+  <!-- Form Pemesanan & Kalkulator Estimasi -->
+  <section id="booking" class="bg-slate-100 py-14">
+    <div class="max-w-6xl mx-auto px-4 grid lg:grid-cols-5 gap-8 items-start">
+      <div class="lg:col-span-3 bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+        <h2 class="text-2xl font-extrabold text-slate-900 mb-1">Formulir Pemesanan Bus</h2>
+        <p class="text-sm text-slate-500 mb-6">Isi detail perjalanan Anda. (Login diperlukan untuk menyimpan pemesanan.)</p>
+
+        <div id="bookingAlert" class="hidden mb-4 p-3 rounded-xl text-sm border"></div>
+
+        <form id="bookingForm" class="space-y-4" novalidate>
+          <div>
+            <label class="block text-sm font-medium mb-1">Pilih Armada *</label>
+            <select id="busSelect" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></select>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">Nama Penyewa / Instansi *</label>
+              <input id="customerName" type="text" required minlength="3" placeholder="Contoh: HMJ Teknik Informatika"
+                     class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">No. HP / WhatsApp *</label>
+              <input id="phone" type="tel" required placeholder="081234567890"
+                     class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-sm font-medium mb-1">Tujuan Wisata *</label>
+              <input id="destination" type="text" required placeholder="Contoh: Yogyakarta - Gunungkidul"
+                     class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Tanggal Berangkat *</label>
+              <input id="startDate" type="date" required
+                     class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">Durasi Sewa (Hari) *</label>
+              <input id="days" type="number" min="1" max="30" value="2" required
+                     class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Jumlah Penumpang *</label>
+              <input id="passengers" type="number" min="1" value="25" required
+                     class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Catatan Tambahan</label>
+            <textarea id="notes" rows="2" placeholder="Titik jemput, jam berangkat, dll."
+                      class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+          </div>
+          <button id="submitBooking" type="submit"
+                  class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition">
+            Ajukan Pemesanan Sekarang
+          </button>
+        </form>
+      </div>
+
+      <!-- Ringkasan Estimasi -->
+      <aside class="lg:col-span-2 bg-indigo-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg space-y-5">
+        <h3 class="text-xl font-bold">Estimasi Biaya Sewa</h3>
+        <div class="space-y-3 text-sm border-y border-white/15 py-4">
+          <div class="flex justify-between gap-2">
+            <span class="text-indigo-200">Armada</span>
+            <span id="estBus" class="font-semibold text-right">-</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-indigo-200">Kapasitas Maks.</span>
+            <span id="estCap" class="font-semibold">-</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-indigo-200">Harga / Hari</span>
+            <span id="estPrice" class="font-semibold">-</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-indigo-200">Durasi</span>
+            <span id="estDays" class="font-semibold">2 hari</span>
+          </div>
+        </div>
+        <div>
+          <p class="text-xs text-indigo-200 uppercase tracking-wide">Perkiraan Total</p>
+          <p id="estTotal" class="text-3xl font-extrabold text-amber-300 mt-1">Rp 0</p>
+        </div>
+        <p class="text-xs text-indigo-200">
+          * Sudah termasuk unit bus, sopir, dan kru. Belum termasuk tol, parkir, dan tip kru.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <footer class="bg-slate-900 text-slate-400 text-center text-xs py-6 px-4">
+    &copy; 2026 BusGo Pariwisata. Proyek Pemrograman Web Semester 4.
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script>
+    let allBuses = [];
+
+    function renderNavAuth() {
+      const el = document.getElementById("navAuth");
+      const user = API.getUser();
+      if (user && API.getToken()) {
+        el.innerHTML = `<button id="logoutNavBtn" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold">Logout (${user.username})</button>`;
+        document.getElementById("logoutNavBtn").addEventListener("click", async () => {
+          try { await API.request("/api/auth/logout", { method: "POST" }); } catch {}
+          API.clearSession();
+          renderNavAuth();
+        });
+      } else {
+        el.innerHTML = `<a href="/login.html" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Login</a>`;
+      }
+    }
+
+    async function loadQuote() {
+      try {
+        const q = await API.request("/api/external/quote");
+        document.getElementById("quoteText").textContent = `"${q.quote}" — ${q.author}`;
+      } catch {
+        document.getElementById("quoteText").textContent = "Perjalanan terbaik adalah yang membawa pulang cerita.";
+      }
+    }
+
+    function updateEstimate() {
+      const busId = Number(document.getElementById("busSelect").value);
+      const days = Math.max(1, Number(document.getElementById("days").value) || 1);
+      const bus = allBuses.find((b) => b.id === busId);
+      if (!bus) return;
+      document.getElementById("estBus").textContent = bus.name;
+      document.getElementById("estCap").textContent = `${bus.capacity} Kursi`;
+      document.getElementById("estPrice").textContent = API.formatRupiah(bus.pricePerDay);
+      document.getElementById("estDays").textContent = `${days} hari`;
+      document.getElementById("estTotal").textContent = API.formatRupiah(bus.pricePerDay * days);
+    }
+
+    function selectBusForBooking(busId) {
+      document.getElementById("busSelect").value = String(busId);
+      updateEstimate();
+      document.getElementById("booking").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function loadBuses() {
+      const cat = document.getElementById("filterCategory").value;
+      const q = document.getElementById("searchBus").value.trim();
+      const loading = document.getElementById("busLoading");
+      const grid = document.getElementById("busGrid");
+      loading.classList.remove("hidden");
+      grid.classList.add("hidden");
+
+      try {
+        const params = new URLSearchParams();
+        if (cat && cat !== "all") params.set("category", cat);
+        if (q) params.set("search", q);
+        const res = await API.request(`/api/buses?${params.toString()}`);
+        const list = res.data || [];
+
+        if (allBuses.length === 0) {
+          allBuses = list;
+          document.getElementById("busSelect").innerHTML = allBuses
+            .map((b) => `<option value="${b.id}">${b.name} (${b.capacity} kursi) — ${API.formatRupiah(b.pricePerDay)}/hari</option>`)
+            .join("");
+          updateEstimate();
+        }
+
+        if (list.length === 0) {
+          grid.innerHTML = `<p class="col-span-full text-center text-sm text-slate-500 py-8">Armada tidak ditemukan.</p>`;
+        } else {
+          grid.innerHTML = list.map((b) => `
+            <article class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg border border-slate-200 flex flex-col transition">
+              <img src="${b.image}" alt="${b.name}" class="h-40 w-full object-cover" />
+              <div class="p-4 flex-1 flex flex-col">
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold">${b.category}</span>
+                  <span class="text-amber-500 font-bold">★ ${b.rating}</span>
+                </div>
+                <h3 class="font-bold text-slate-900">${b.name}</h3>
+                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${b.description}</p>
+                <div class="flex flex-wrap gap-1 mt-3">
+                  ${b.facilities.slice(0, 3).map((f) => `<span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-600">${f}</span>`).join("")}
+                </div>
+                <div class="mt-auto pt-4 flex items-center justify-between">
+                  <div>
+                    <p class="text-[10px] text-slate-400">Mulai dari</p>
+                    <p class="font-extrabold text-indigo-700 text-sm">${API.formatRupiah(b.pricePerDay)}<span class="text-[10px] font-normal text-slate-400">/hari</span></p>
+                  </div>
+                  <button onclick="selectBusForBooking(${b.id})" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+                    Pesan
+                  </button>
+                </div>
+              </div>
+            </article>
+          `).join("");
+        }
+        grid.classList.remove("hidden");
+      } catch (err) {
+        grid.innerHTML = `<p class="col-span-full text-center text-sm text-red-600 py-8">${err.message}</p>`;
+        grid.classList.remove("hidden");
+      } finally {
+        loading.classList.add("hidden");
+      }
+    }
+
+    function showAlert(msg, isError = false) {
+      const box = document.getElementById("bookingAlert");
+      box.textContent = msg;
+      box.className = `mb-4 p-3 rounded-xl text-sm border ${
+        isError ? "bg-red-50 text-red-700 border-red-200" : "bg-emerald-50 text-emerald-700 border-emerald-200"
+      }`;
+      box.classList.remove("hidden");
+    }
+
+    document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!API.getToken()) {
+        showAlert("Silakan login terlebih dahulu untuk mengajukan pemesanan.", true);
+        setTimeout(() => { window.location.href = "/login.html"; }, 1200);
+        return;
+      }
+
+      const payload = {
+        busId: Number(document.getElementById("busSelect").value),
+        customerName: document.getElementById("customerName").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        destination: document.getElementById("destination").value.trim(),
+        startDate: document.getElementById("startDate").value,
+        days: Number(document.getElementById("days").value),
+        passengers: Number(document.getElementById("passengers").value),
+        notes: document.getElementById("notes").value.trim()
+      };
+
+      // Validasi client
+      if (payload.customerName.length < 3) return showAlert("Nama penyewa minimal 3 karakter.", true);
+      if (!/^08\d{8,12}$/.test(payload.phone)) return showAlert("No. HP harus diawali 08 (10-14 digit).", true);
+      if (!payload.startDate) return showAlert("Tanggal berangkat wajib dipilih.", true);
+
+      const btn = document.getElementById("submitBooking");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      try {
+        const res = await API.request("/api/bookings", {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        showAlert(`${res.message} Lihat detailnya di halaman Riwayat & Sampah.`);
+        document.getElementById("bookingForm").reset();
+        updateEstimate();
+      } catch (err) {
+        showAlert(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Ajukan Pemesanan Sekarang";
+      }
+    });
+
+    document.getElementById("filterCategory").addEventListener("change", loadBuses);
+    document.getElementById("searchBus").addEventListener("input", loadBuses);
+    document.getElementById("busSelect").addEventListener("change", updateEstimate);
+    document.getElementById("days").addEventListener("input", updateEstimate);
+
+    renderNavAuth();
+    loadQuote();
+    loadBuses();
+  </script>
+</body>
+</html>
