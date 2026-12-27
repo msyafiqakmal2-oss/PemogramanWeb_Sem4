@@ -36,7 +36,7 @@ const buses = [
     pricePerDay: 1400000,
     rating: 4.9,
     facilities: ["Captain Seat", "AC Double Blower", "Audio Bluetooth", "Air Mineral"],
-    image: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80",
+    image: "https://images.pexels.com/photos/19548262/pexels-photo-19548262.jpeg",
     description: "Kabin lega dan lincah untuk wisata dalam kota maupun perjalanan eksekutif."
   },
   {
@@ -47,7 +47,7 @@ const buses = [
     pricePerDay: 4800000,
     rating: 5.0,
     facilities: ["Sleeper Cabin", "WiFi", "Mini Pantry", "Toilet", "Personal Screen"],
-    image: "https://images.unsplash.com/photo-1464219789935-c2d9d9aba644?auto=format&fit=crop&w=900&q=80",
+    image: "https://images.pexels.com/photos/18000971/pexels-photo-18000971.jpeg",
     description: "Sensasi perjalanan kelas pertama dengan kabin tingkat yang tenang dan mewah."
   }
 ];
