@@ -1,10 +1,11 @@
 const express = require("express");
-const { login, logout, me } = require("../controllers/authController");
-const { requireAuth } = require("../middleware/authMiddleware");
-
 const router = express.Router();
+const { login, logout, register, listUsers } = require("../controllers/authController");
+const { requireAuth } = require("../middleware/authMiddleware"); // sesuaikan nama middleware jika berbeda
+
 router.post("/login", login);
-router.post("/logout", requireAuth, logout);
-router.get("/me", requireAuth, me);
+router.post("/logout", logout);
+router.post("/register", register);
+router.get("/users", requireAuth, listUsers);
 
 module.exports = router;
