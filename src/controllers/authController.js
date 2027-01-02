@@ -1,5 +1,6 @@
 const crypto = require("crypto");
 const { users, createUser, sessions } = require("../data/store");
+
 function login(req, res) {
   const { username, password } = req.body || {};
   if (!username || !password || typeof username !== "string" || typeof password !== "string") {
@@ -9,7 +10,7 @@ function login(req, res) {
     return res.status(400).json({ message: "Username minimal 3 karakter dan password minimal 6 karakter." });
   }
 
-  const user = users.find((u) => u.username === username.trim() && u.password === password);
+  const user = users.find((u) => u.username === username.trim().toLowerCase() && u.password === password);
   if (!user) {
     return res.status(401).json({ message: "Username atau password salah." });
   }
@@ -20,7 +21,14 @@ function login(req, res) {
     .update(`${user.id}:${Date.now()}:${crypto.randomBytes(8).toString("hex")}`)
     .digest("hex");
 
- const safeUser = { id: user.id, username: user.username, name: user.name, role: user.role || (user.username === "admin" ? "admin" : "user") };
+  const safeUser = {
+    id: user.id,
+    username: user.username,
+    name: user.name,
+    role: user.role || (user.username === "admin" ? "admin" : "user")
+  };
+
+  sessions.set(token, safeUser);
   res.status(200).json({ token, user: safeUser });
 }
 
@@ -31,9 +39,7 @@ function logout(req, res) {
 
 function me(req, res) {
   res.status(200).json({ user: req.user });
-
 }
-
 
 // POST /api/auth/register
 function register(req, res) {
@@ -76,4 +82,5 @@ function listUsers(req, res) {
   }));
   res.status(200).json({ data: safeUsers });
 }
-module.exports = { login, logout, me };
+
+module.exports = { login, logout, me, register, listUsers };
