@@ -3,144 +3,504 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Riwayat & Sampah — BusGo Pariwisata</title>
+  <title>Riwayat & Sampah Pemesanan — BusGo Pariwisata</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: fixed;
+        inset: 0;
+        background: #fff;
+        padding: 24px;
+        z-index: 9999;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
 </head>
-<body class="bg-slate-50 min-h-screen text-slate-800">
-  <header class="bg-white border-b border-slate-200">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <a href="/index.html" class="font-extrabold text-xl text-indigo-700">BusGo <span class="text-sm font-medium text-slate-500">Pariwisata</span></a>
-      <nav class="flex items-center gap-4 text-sm font-medium">
-        <a href="/index.html" class="text-slate-600 hover:text-indigo-600">Beranda</a>
-        <a href="/riwayat.html" class="text-indigo-600">Riwayat & Sampah</a>
-        <button id="logoutBtn" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-semibold">Logout</button>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center shadow-sm">
+          BG
+        </div>
+        <div class="leading-tight">
+          <span class="font-extrabold text-indigo-600 text-lg">BusGo</span>
+          <span class="text-slate-500 text-sm font-medium ml-1">Pariwisata</span>
+        </div>
+      </a>
+
+      <nav class="flex items-center gap-4 sm:gap-6 text-sm font-medium">
+        <a href="index.html" class="text-slate-600 hover:text-indigo-600 transition">Armada</a>
+        <a href="pesan.html" class="text-slate-600 hover:text-indigo-600 transition">Pesan Bus</a>
+        <a href="riwayat.html" class="text-indigo-600 font-semibold border-b-2 border-indigo-600 pb-0.5">Riwayat & Sampah</a>
+        <button id="logoutBtn" class="bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-700 px-3.5 py-1.5 rounded-lg transition font-semibold">
+          Logout
+        </button>
       </nav>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 py-8 space-y-8">
-    <div id="feedback" class="hidden p-3 rounded-xl text-sm border"></div>
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-6">
 
-    <!-- Active Bookings -->
-    <section class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
-      <div class="flex items-center justify-between mb-4">
-        <h1 class="text-xl font-extrabold">Daftar Pemesanan Aktif</h1>
-        <button id="refreshBtn" class="text-sm text-indigo-600 font-semibold hover:underline">Muat Ulang</button>
+    <!-- Header & Action -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Riwayat & Manajemen Pemesanan</h1>
+        <p class="text-sm text-slate-500 mt-0.5">Pantau status sewa, lihat detail lengkap, cetak invoice, atau pulihkan data dari sampah.</p>
       </div>
-      <div id="activeList" class="space-y-3 text-sm text-slate-500">Memuat data...</div>
+      <div class="flex items-center gap-2.5">
+        <button onclick="loadAllData()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-sm font-semibold text-slate-700 transition">
+          ↻ Muat Ulang
+        </button>
+        <a href="pesan.html" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+          + Pesan Bus Baru
+        </a>
+      </div>
+    </div>
+
+    <!-- Banner Alert -->
+    <div id="alertBox" class="hidden px-4 py-3 rounded-xl text-sm font-semibold border"></div>
+
+    <!-- KPI Stats -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Aktif</p>
+        <p id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Pemesanan berjalan</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <p class="text-xs font-semibold text-amber-600 uppercase tracking-wider">Menunggu (Pending)</p>
+        <p id="statPending" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Perlu konfirmasi</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <p class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">Terkonfirmasi</p>
+        <p id="statConfirmed" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Siap berangkat</p>
+      </div>
+      <div class="bg-gradient-to-br from-indigo-600 to-indigo-800 text-white rounded-2xl p-5 shadow-sm">
+        <p class="text-xs font-semibold text-indigo-200 uppercase tracking-wider">Total Nilai Sewa</p>
+        <p id="statRevenue" class="text-xl sm:text-2xl font-extrabold mt-1">Rp 0</p>
+        <p class="text-[11px] text-indigo-200 mt-0.5">Dari semua pesanan aktif</p>
+      </div>
     </section>
 
-    <!-- Soft Deleted Trash -->
-    <section class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
-      <h2 class="text-lg font-extrabold mb-1">Sampah Pemesanan (Soft Delete)</h2>
-      <p class="text-xs text-slate-500 mb-4">Pemesanan yang dibatalkan disimpan sementara di sini dan dapat dipulihkan kembali.</p>
-      <div id="trashList" class="space-y-3 text-sm text-slate-500">Memuat data sampah...</div>
+    <!-- Active Bookings Card -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <!-- Toolbar -->
+      <div class="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setFilter('all')" data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white transition">Semua</button>
+          <button onclick="setFilter('pending')" data-filter="pending" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Pending</button>
+          <button onclick="setFilter('confirmed')" data-filter="confirmed" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Confirmed</button>
+          <button onclick="setFilter('completed')" data-filter="completed" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Completed</button>
+        </div>
+
+        <div class="relative w-full md:w-72">
+          <input id="searchInput" type="text" placeholder="Cari penyewa, tujuan, atau No. HP..."
+            class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔍</span>
+        </div>
+      </div>
+
+      <!-- Active List -->
+      <div id="activeList" class="p-5 space-y-3">
+        <p class="text-sm text-slate-400 text-center py-8">Memuat data pemesanan...</p>
+      </div>
+    </section>
+
+    <!-- Soft Delete / Trash Card -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Sampah Pemesanan (Soft Delete)</h2>
+          <p class="text-xs text-slate-500">Pemesanan yang dibatalkan disimpan sementara di sini dan dapat dipulihkan kembali kapan saja.</p>
+        </div>
+        <span id="trashBadge" class="text-xs font-bold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">0 data</span>
+      </div>
+      <div id="trashList" class="p-5 space-y-3">
+        <p class="text-sm text-slate-400 text-center py-6">Sampah kosong.</p>
+      </div>
     </section>
   </main>
 
-  <script src="/js/api.js"></script>
-  <script>
-    if (!API.getToken()) window.location.href = "/login.html";
+  <!-- Modal Detail Pemesanan -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="printArea" class="bg-white w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden animate-[fadeIn_0.15s_ease-out]">
+      <div class="bg-gradient-to-r from-indigo-900 to-indigo-700 text-white p-6 flex items-start justify-between">
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-indigo-200 font-semibold">Invoice & Detail Pemesanan</p>
+          <h3 id="modalTitle" class="text-xl font-extrabold mt-0.5">-</h3>
+          <p id="modalBookingId" class="text-xs text-indigo-200 mt-1">ID: #-</p>
+        </div>
+        <button onclick="closeModal()" class="no-print w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold">✕</button>
+      </div>
 
-    const feedback = document.getElementById("feedback");
-    function showFeedback(msg, isError = false) {
-      feedback.textContent = msg;
-      feedback.className = `p-3 rounded-xl text-sm border ${
-        isError ? "bg-red-50 text-red-700 border-red-200" : "bg-emerald-50 text-emerald-700 border-emerald-200"
-      }`;
-      feedback.classList.remove("hidden");
+      <div class="p-6 space-y-4 text-sm">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <span class="text-slate-500">Status Pemesanan</span>
+          <span id="modalStatus" class="px-3 py-1 rounded-full text-xs font-bold">-</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <p class="text-[11px] text-slate-400 font-semibold uppercase">Nama Penyewa</p>
+            <p id="modalCustomer" class="font-bold text-slate-900 mt-0.5">-</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-slate-400 font-semibold uppercase">No. HP / WhatsApp</p>
+            <p id="modalPhone" class="font-bold text-slate-900 mt-0.5">-</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-slate-400 font-semibold uppercase">Tujuan Wisata</p>
+            <p id="modalDestination" class="font-bold text-slate-900 mt-0.5">-</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-slate-400 font-semibold uppercase">Tanggal Berangkat</p>
+            <p id="modalStartDate" class="font-bold text-slate-900 mt-0.5">-</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-slate-400 font-semibold uppercase">Durasi & Penumpang</p>
+            <p id="modalDurationPax" class="font-bold text-slate-900 mt-0.5">-</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-slate-400 font-semibold uppercase">Dibuat Oleh</p>
+            <p id="modalCreatedBy" class="font-bold text-slate-900 mt-0.5">-</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+          <p class="text-[11px] text-slate-400 font-semibold uppercase mb-1">Catatan & Fasilitas Tambahan</p>
+          <p id="modalNotes" class="text-slate-700 leading-relaxed">-</p>
+        </div>
+
+        <div class="bg-indigo-50 rounded-2xl p-4 border border-indigo-100 space-y-1.5">
+          <div class="flex justify-between text-xs text-indigo-700">
+            <span>Estimasi DP (30%)</span>
+            <span id="modalDP" class="font-bold">Rp 0</span>
+          </div>
+          <div class="flex justify-between text-xs text-indigo-700">
+            <span>Sisa Pelunasan (70%)</span>
+            <span id="modalRemaining" class="font-bold">Rp 0</span>
+          </div>
+          <div class="flex justify-between text-base font-extrabold text-indigo-900 pt-2 border-t border-indigo-200/70">
+            <span>Total Biaya Sewa</span>
+            <span id="modalTotal">Rp 0</span>
+          </div>
+        </div>
+
+        <p id="modalTimestamp" class="text-[11px] text-slate-400 text-center"></p>
+
+        <!-- Modal Action Buttons -->
+        <div class="no-print flex flex-wrap gap-2 pt-2">
+          <a id="modalWaBtn" href="#" target="_blank" class="flex-1 text-center bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl transition">
+            💬 Hubungi WA
+          </a>
+          <button onclick="window.print()" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold py-2.5 px-4 rounded-xl transition">
+            🖨️ Cetak Invoice
+          </button>
+          <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-600 transition">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-200 bg-slate-900 text-slate-400 text-center py-5 text-xs mt-12">
+    © 2027 BusGo Pariwisata. Proyek Pemrograman Web Semester 4.
+  </footer>
+
+  <script>
+    let activeBookings = [];
+    let trashBookings = [];
+    let currentFilter = 'all';
+
+    const formatRp = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+
+    function getAuthHeaders() {
+      const token =
+        localStorage.getItem('token') ||
+        localStorage.getItem('busgo_token') ||
+        localStorage.getItem('authToken') ||
+        localStorage.getItem('accessToken');
+      return {
+        'Content-Type': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+      };
     }
 
-    async function loadAll() {
+    function showAlert(msg, isError = false) {
+      const box = document.getElementById('alertBox');
+      box.textContent = msg;
+      box.className = `px-4 py-3 rounded-xl text-sm font-semibold border ${
+        isError
+          ? 'bg-rose-50 text-rose-700 border-rose-200'
+          : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      }`;
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 4000);
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'confirmed') return 'bg-indigo-100 text-indigo-700';
+      if (status === 'completed') return 'bg-emerald-100 text-emerald-700';
+      return 'bg-amber-100 text-amber-700';
+    }
+
+    function toWaLink(phone, booking) {
+      const clean = String(phone || '').replace(/\D/g, '').replace(/^0/, '62');
+      const text = encodeURIComponent(
+        `Halo ${booking.customerName}, ini konfirmasi dari BusGo Pariwisata untuk sewa ${booking.busName} tujuan ${booking.destination} tanggal ${booking.startDate}.`
+      );
+      return `https://wa.me/${clean}?text=${text}`;
+    }
+
+    // --- Load Data ---
+    async function loadAllData() {
       try {
-        const [activeRes, trashRes] = await Promise.all([
-          API.request("/api/bookings"),
-          API.request("/api/bookings?includeDeleted=true")
+        const [resActive, resTrash] = await Promise.all([
+          fetch('/api/bookings?includeDeleted=false', { credentials: 'include', headers: getAuthHeaders() }),
+          fetch('/api/bookings?includeDeleted=true', { credentials: 'include', headers: getAuthHeaders() })
         ]);
-        const active = activeRes.data || [];
-        const trash = trashRes.data || [];
 
-        const activeEl = document.getElementById("activeList");
-        activeEl.innerHTML = active.length === 0
-          ? `<p class="text-center py-6 text-slate-400">Belum ada pemesanan aktif.</p>`
-          : active.map((b) => `
-            <article class="border border-slate-200 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="font-bold text-slate-900">${b.busName}</h3>
-                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold">${b.status}</span>
-                </div>
-                <p class="text-xs text-slate-600">${b.customerName} (${b.phone}) &bull; Tujuan: <b>${b.destination}</b></p>
-                <p class="text-xs text-slate-500">Berangkat: ${b.startDate} &bull; ${b.days} hari &bull; ${b.passengers} penumpang</p>
-                <p class="text-sm font-extrabold text-indigo-700">${API.formatRupiah(b.totalPrice)}</p>
-              </div>
-              <div class="flex gap-2 shrink-0">
-                <button onclick="confirmBooking(${b.id})" class="px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-200 text-xs font-semibold">Konfirmasi</button>
-                <button onclick="cancelBooking(${b.id})" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 text-xs font-semibold">Batalkan</button>
-              </div>
-            </article>
-          `).join("");
+        const jsonActive = await resActive.json().catch(() => ({}));
+        const jsonTrash = await resTrash.json().catch(() => ({}));
 
-        const trashEl = document.getElementById("trashList");
-        trashEl.innerHTML = trash.length === 0
-          ? `<p class="text-center py-6 text-slate-400">Sampah kosong.</p>`
-          : trash.map((b) => `
-            <article class="border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50">
-              <div>
-                <h3 class="font-bold text-slate-700">${b.busName} — ${b.customerName}</h3>
-                <p class="text-xs text-slate-500">Dibatalkan: ${new Date(b.deletedAt).toLocaleString("id-ID")}</p>
-              </div>
-              <button onclick="restoreBooking(${b.id})" class="px-3 py-1.5 rounded-lg bg-indigo-100 text-indigo-800 hover:bg-indigo-200 text-xs font-semibold">
-                Pulihkan
-              </button>
-            </article>
-          `).join("");
+        activeBookings = jsonActive.data || [];
+        trashBookings = jsonTrash.data || [];
+
+        updateStats();
+        renderActiveList();
+        renderTrashList();
       } catch (err) {
-        if (err.status === 401) {
-          API.clearSession();
-          window.location.href = "/login.html";
-          return;
-        }
-        showFeedback(err.message, true);
+        showAlert('Gagal memuat data dari server.', true);
       }
     }
 
-    async function confirmBooking(id) {
-      try {
-        await API.request(`/api/bookings/${id}`, {
-          method: "PUT",
-          body: JSON.stringify({ status: "confirmed" })
-        });
-        showFeedback("Status pemesanan diubah menjadi confirmed.");
-        loadAll();
-      } catch (err) { showFeedback(err.message, true); }
+    function updateStats() {
+      document.getElementById('statTotal').textContent = activeBookings.length;
+      document.getElementById('statPending').textContent = activeBookings.filter(b => b.status === 'pending').length;
+      document.getElementById('statConfirmed').textContent = activeBookings.filter(b => b.status === 'confirmed').length;
+      const revenue = activeBookings.reduce((sum, b) => sum + Number(b.totalPrice || 0), 0);
+      document.getElementById('statRevenue').textContent = formatRp(revenue);
+      document.getElementById('trashBadge').textContent = `${trashBookings.length} data`;
     }
 
-    async function cancelBooking(id) {
-      if (!confirm("Batalkan pemesanan ini dan pindahkan ke Sampah?")) return;
+    function setFilter(status) {
+      currentFilter = status;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === status) {
+          btn.className = 'filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white transition';
+        } else {
+          btn.className = 'filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        }
+      });
+      renderActiveList();
+    }
+
+    function renderActiveList() {
+      const container = document.getElementById('activeList');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      const filtered = activeBookings.filter(b => {
+        const matchStatus = currentFilter === 'all' || b.status === currentFilter;
+        const matchText =
+          !query ||
+          b.customerName.toLowerCase().includes(query) ||
+          b.destination.toLowerCase().includes(query) ||
+          b.busName.toLowerCase().includes(query) ||
+          b.phone.includes(query);
+        return matchStatus && matchText;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-400 text-center py-8">Tidak ada pemesanan yang cocok.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(b => `
+        <div class="border border-slate-200 hover:border-indigo-300 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 transition bg-white">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-slate-400">#${b.id}</span>
+              <h3 class="font-bold text-slate-900 text-base">${b.busName}</h3>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase ${getStatusBadge(b.status)}">
+                ${b.status}
+              </span>
+            </div>
+            <p class="text-sm text-slate-600">
+              <strong class="text-slate-800">${b.customerName}</strong> (${b.phone}) • Tujuan: <strong class="text-slate-800">${b.destination}</strong>
+            </p>
+            <p class="text-xs text-slate-500">
+              📅 Berangkat: ${b.startDate} • ⏱️ ${b.days} hari • 👥 ${b.passengers} penumpang
+            </p>
+            <p class="text-sm font-extrabold text-indigo-600 pt-1">${formatRp(b.totalPrice)}</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="openDetail(${b.id})" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 text-xs font-bold transition">
+              👁️ Detail
+            </button>
+            ${b.status === 'pending' ? `
+              <button onclick="updateStatus(${b.id}, 'confirmed')" class="px-3.5 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-bold transition">
+                ✓ Konfirmasi
+              </button>
+            ` : b.status === 'confirmed' ? `
+              <button onclick="updateStatus(${b.id}, 'completed')" class="px-3.5 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-bold transition">
+                ★ Selesai
+              </button>
+            ` : ''}
+            <button onclick="softDelete(${b.id})" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+              Batalkan
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderTrashList() {
+      const container = document.getElementById('trashList');
+      if (trashBookings.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">Sampah kosong.</p>`;
+        return;
+      }
+
+      container.innerHTML = trashBookings.map(b => `
+        <div class="border border-dashed border-slate-300 bg-slate-50 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <p class="font-bold text-slate-700 text-sm">${b.busName} — ${b.customerName}</p>
+            <p class="text-xs text-slate-500">Tujuan: ${b.destination} • ${b.startDate} • ${formatRp(b.totalPrice)}</p>
+          </div>
+          <button onclick="restoreBooking(${b.id})" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition self-start sm:self-auto">
+            ↺ Pulihkan
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // --- Modal Detail ---
+    function openDetail(id) {
+      const b = activeBookings.find(x => x.id === id);
+      if (!b) return;
+
+      const dp = Math.round(b.totalPrice * 0.3);
+      const rem = b.totalPrice - dp;
+
+      document.getElementById('modalTitle').textContent = b.busName;
+      document.getElementById('modalBookingId').textContent = `Kode Booking: #BG-${String(b.id).padStart(4, '0')}`;
+
+      const statusEl = document.getElementById('modalStatus');
+      statusEl.textContent = b.status.toUpperCase();
+      statusEl.className = `px-3 py-1 rounded-full text-xs font-bold ${getStatusBadge(b.status)}`;
+
+      document.getElementById('modalCustomer').textContent = b.customerName;
+      document.getElementById('modalPhone').textContent = b.phone;
+      document.getElementById('modalDestination').textContent = b.destination;
+      document.getElementById('modalStartDate').textContent = b.startDate;
+      document.getElementById('modalDurationPax').textContent = `${b.days} Hari • ${b.passengers} Kursi`;
+      document.getElementById('modalCreatedBy').textContent = b.createdBy || '-';
+      document.getElementById('modalNotes').textContent = b.notes || 'Tidak ada catatan tambahan.';
+
+      document.getElementById('modalDP').textContent = formatRp(dp);
+      document.getElementById('modalRemaining').textContent = formatRp(rem);
+      document.getElementById('modalTotal').textContent = formatRp(b.totalPrice);
+      document.getElementById('modalTimestamp').textContent = b.createdAt
+        ? `Dibuat pada: ${new Date(b.createdAt).toLocaleString('id-ID')}`
+        : '';
+
+      document.getElementById('modalWaBtn').href = toWaLink(b.phone, b);
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    // --- API Actions ---
+    async function updateStatus(id, status) {
       try {
-        await API.request(`/api/bookings/${id}`, { method: "DELETE" });
-        showFeedback("Pemesanan dipindahkan ke Sampah (soft delete).");
-        loadAll();
-      } catch (err) { showFeedback(err.message, true); }
+        const res = await fetch(`/api/bookings/${id}`, {
+          method: 'PUT',
+          credentials: 'include',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ status })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          showAlert(`Status pemesanan #${id} diubah menjadi ${status}.`);
+          loadAllData();
+        } else {
+          showAlert(data.message || 'Gagal mengubah status.', true);
+        }
+      } catch {
+        showAlert('Terjadi kesalahan koneksi.', true);
+      }
+    }
+
+    async function softDelete(id) {
+      if (!confirm('Batalkan dan pindahkan pemesanan ini ke Sampah?')) return;
+      try {
+        const res = await fetch(`/api/bookings/${id}`, {
+          method: 'DELETE',
+          credentials: 'include',
+          headers: getAuthHeaders()
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          showAlert(data.message || 'Pemesanan dipindahkan ke Sampah.');
+          loadAllData();
+        } else {
+          showAlert(data.message || 'Gagal membatalkan pemesanan.', true);
+        }
+      } catch {
+        showAlert('Terjadi kesalahan koneksi.', true);
+      }
     }
 
     async function restoreBooking(id) {
       try {
-        await API.request(`/api/bookings/${id}/restore`, { method: "PATCH" });
-        showFeedback("Pemesanan berhasil dipulihkan.");
-        loadAll();
-      } catch (err) { showFeedback(err.message, true); }
+        const res = await fetch(`/api/bookings/${id}/restore`, {
+          method: 'PATCH',
+          credentials: 'include',
+          headers: getAuthHeaders()
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          showAlert(data.message || 'Pemesanan berhasil dipulihkan.');
+          loadAllData();
+        } else {
+          showAlert(data.message || 'Gagal memulihkan data.', true);
+        }
+      } catch {
+        showAlert('Terjadi kesalahan koneksi.', true);
+      }
     }
 
-    document.getElementById("refreshBtn").addEventListener("click", loadAll);
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      try { await API.request("/api/auth/logout", { method: "POST" }); } catch {}
-      API.clearSession();
-      window.location.href = "/login.html";
+    // --- Listeners ---
+    document.getElementById('searchInput').addEventListener('input', renderActiveList);
+    document.getElementById('detailModal').addEventListener('click', (e) => {
+      if (e.target.id === 'detailModal') closeModal();
+    });
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      if (confirm('Yakin ingin keluar dari akun?')) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('busgo_token');
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('accessToken');
+        window.location.href = 'login.html';
+      }
     });
 
-    loadAll();
+    // Init
+    loadAllData();
   </script>
 </body>
 </html>
