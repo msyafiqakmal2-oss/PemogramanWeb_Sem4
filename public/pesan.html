@@ -571,19 +571,27 @@
 
     document.getElementById('bookingForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+
+      const selectedAddonNames = Array.from(selectedAddons)
+        .map(id => addons.find(a => a.id === id)?.name)
+        .filter(Boolean);
+      const userNotes = document.getElementById('notes').value.trim();
+      const combinedNotes = [
+        userNotes,
+        selectedAddonNames.length ? `Fasilitas tambahan: ${selectedAddonNames.join(', ')}` : '',
+        activePromo ? `Promo: ${activePromo.label}` : ''
+      ].filter(Boolean).join(' | ');
+
       const payload = {
-        busId: selectedBus.id,
-        busName: selectedBus.name,
+        busId: Number(selectedBus.id),
         customerName: document.getElementById('customerName').value.trim(),
         phone: document.getElementById('phone').value.trim(),
         destination: document.getElementById('destination').value.trim(),
-        departureDate: document.getElementById('departureDate').value,
-        duration: Number(document.getElementById('durationSlider').value),
+        startDate: document.getElementById('departureDate').value,
+        days: Number(document.getElementById('durationSlider').value),
         passengers: Number(document.getElementById('passengerSlider').value),
-        addons: Array.from(selectedAddons),
-        notes: document.getElementById('notes').value.trim()
+        notes: combinedNotes
       };
-
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
       btn.textContent = 'Menyimpan Pemesanan...';
