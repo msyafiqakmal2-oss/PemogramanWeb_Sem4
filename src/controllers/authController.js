@@ -1,6 +1,5 @@
 const crypto = require("crypto");
-const { users, sessions } = require("../data/store");
-
+const { users, createUser, sessions } = require("../data/store");
 function login(req, res) {
   const { username, password } = req.body || {};
   if (!username || !password || typeof username !== "string" || typeof password !== "string") {
@@ -21,8 +20,7 @@ function login(req, res) {
     .update(`${user.id}:${Date.now()}:${crypto.randomBytes(8).toString("hex")}`)
     .digest("hex");
 
-  const safeUser = { id: user.id, username: user.username, name: user.name };
-  sessions.set(token, safeUser);
+ const safeUser = { id: user.id, username: user.username, name: user.name, role: user.role || (user.username === "admin" ? "admin" : "user") };
   res.status(200).json({ token, user: safeUser });
 }
 
@@ -35,7 +33,7 @@ function me(req, res) {
   res.status(200).json({ user: req.user });
 
 }
-const { users, createUser, sessions } = require("../data/store");
+
 
 // POST /api/auth/register
 function register(req, res) {
