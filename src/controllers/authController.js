@@ -33,6 +33,49 @@ function logout(req, res) {
 
 function me(req, res) {
   res.status(200).json({ user: req.user });
+
+}
+const { users, createUser, sessions } = require("../data/store");
+
+// POST /api/auth/register
+function register(req, res) {
+  const username = (req.body.username || "").trim().toLowerCase();
+  const password = req.body.password || "";
+  const name = (req.body.name || "").trim();
+
+  if (name.length < 3) {
+    return res.status(400).json({ message: "Nama lengkap minimal 3 karakter." });
+  }
+  if (username.length < 3) {
+    return res.status(400).json({ message: "Username minimal 3 karakter." });
+  }
+  if (password.length < 6) {
+    return res.status(400).json({ message: "Password minimal 6 karakter." });
+  }
+  if (users.some((u) => u.username === username)) {
+    return res.status(409).json({ message: "Username sudah terdaftar, silakan pakai yang lain." });
+  }
+
+  const newUser = createUser({ username, password, name });
+  res.status(201).json({
+    message: "Akun berhasil dibuat! Silakan login.",
+    data: { id: newUser.id, username: newUser.username, name: newUser.name, role: newUser.role }
+  });
 }
 
+// GET /api/auth/users (Khusus Admin untuk memantau user)
+function listUsers(req, res) {
+  if (!req.user || (req.user.role !== "admin" && req.user.username !== "admin")) {
+    return res.status(403).json({ message: "Akses ditolak. Hanya admin yang bisa melihat daftar user." });
+  }
+
+  // Kirim tanpa password
+  const safeUsers = users.map((u) => ({
+    id: u.id,
+    username: u.username,
+    name: u.name,
+    role: u.role || (u.username === "admin" ? "admin" : "user")
+  }));
+  res.status(200).json({ data: safeUsers });
+}
 module.exports = { login, logout, me };
