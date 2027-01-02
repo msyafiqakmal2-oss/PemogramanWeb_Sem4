@@ -590,16 +590,21 @@
       btn.textContent = 'Menyimpan Pemesanan...';
 
       try {
-        const token = localStorage.getItem('token');
+        const token =
+          localStorage.getItem('token') ||
+          localStorage.getItem('busgo_token') ||
+          localStorage.getItem('authToken') ||
+          localStorage.getItem('accessToken');
+
         const res = await fetch('/api/bookings', {
           method: 'POST',
+          credentials: 'include', // penting jika backend pakai session / cookie
           headers: {
             'Content-Type': 'application/json',
             ...(token ? { 'Authorization': `Bearer ${token}` } : {})
           },
           body: JSON.stringify(payload)
         });
-
         if (res.ok) {
           showToast('Pemesanan berhasil diajukan! Mengalihkan ke Riwayat...');
           setTimeout(() => window.location.href = 'riwayat.html', 1200);
