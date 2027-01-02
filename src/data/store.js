@@ -1,7 +1,20 @@
 const users = [
-  { id: 1, username: "admin", password: "admin123", name: "Administrator" },
-  { id: 2, username: "syafiq", password: "syafiq123", name: "Syafiq Akmal" }
+  { id: 1, username: "admin", password: "admin123", name: "Administrator", role: "admin" },
+  { id: 2, username: "syafiq", password: "syafiq123", name: "Syafiq Akmal", role: "user" }
 ];
+
+let nextUserId = 3;
+function createUser({ username, password, name }) {
+  const user = {
+    id: nextUserId++,
+    username: username.trim().toLowerCase(),
+    password,
+    name: name.trim(),
+    role: "user"
+  };
+  users.push(user);
+  return user;
+}
 
 const sessions = new Map(); // token -> user
 
@@ -105,4 +118,4 @@ function createBooking(payload) {
   return booking;
 }
 
-module.exports = { users, sessions, buses, bookings, createBooking };
+module.exports = { users, createUser, sessions, buses, bookings, createBooking };
